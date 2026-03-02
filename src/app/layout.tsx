@@ -1,22 +1,24 @@
 import type { Metadata } from "next";
-import { Inter, Outfit } from "next/font/google";
+import { Inter, Instrument_Serif } from "next/font/google";
 import "./globals.css";
-import { ActivationProvider } from "@/components/ActivationContext";
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const outfit = Outfit({
-  variable: "--font-outfit",
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
   subsets: ["latin"],
+  weight: "400",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "AI Studio | Digital Intelligence",
+  title: "Revero — Make winning behaviours Repeatable",
   description:
-    "A futuristic AI / Digital Intelligence Studio website where the interface feels alive.",
+    "Revero helps your best sales reps share and embed winning selling behaviours directly into your team's daily workflow.",
 };
 
 export default function RootLayout({
@@ -27,12 +29,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${inter.variable} ${outfit.variable} font-sans antialiased bg-background text-foreground transition-colors duration-1000`}
+        className={`${inter.variable} ${instrumentSerif.variable} antialiased`}
+        suppressHydrationWarning
       >
-        <ActivationProvider>
-          <div className="noise" />
-          <div className="relative z-10">{children}</div>
-        </ActivationProvider>
+        <div className="noise-overlay" aria-hidden="true" />
+        {children}
       </body>
     </html>
   );

@@ -1,106 +1,102 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useActivation } from "./ActivationContext";
-import SystemMenu from "./SystemMenu";
+import Link from "next/link";
+import { motion, useScroll, useMotionValueEvent } from "framer-motion";
+import { ChevronDown, CalendarDays } from "lucide-react";
+import CTAButton from "@/components/CTAButton";
+import { useState } from "react";
 
-const Navbar = () => {
-  const { isActivated } = useActivation();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+const navLinks = [
+  { label: "Product", hasDropdown: true },
+  { label: "Resources", hasDropdown: true },
+  { label: "Pricing", hasDropdown: false },
+  { label: "About Us", hasDropdown: false },
+];
+
+export default function Navbar() {
+  const [hidden, setHidden] = useState(false);
+  const [lastScrollY, setLastScrollY] = useState(0);
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    // Hide when scrolling down past 80px, show when scrolling up
+    if (latest > lastScrollY && latest > 80) {
+      setHidden(true);
+    } else {
+      setHidden(false);
+    }
+    setLastScrollY(latest);
+  });
 
   return (
-    <>
+    <motion.header
+      className="fixed top-0 left-0 right-0 z-50 flex justify-center !p-6"
+      animate={{ y: hidden ? -120 : 0, opacity: hidden ? 0 : 1 }}
+      transition={{ duration: 0.1, ease: [0.22, 1, 0.36, 1] as const }}
+    >
       <motion.nav
-        initial={{ y: -100, opacity: 0 }}
+        initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 1, ease: [0.23, 1, 0.32, 1] }}
-        className="fixed top-0 left-0 w-full z-50 px-8 py-6 flex justify-between items-center"
+        transition={{ duration: 0.2 }}
+        className="w-full max-w-[1020px] flex items-center justify-between !px-4 h-[54px] relative !rounded-full"
+        style={{
+          background: "#ffffff",
+          border: "1px solid #1a1a1a",
+          boxShadow: "0 5px 0 #1a1a1a",
+        }}
       >
-        {/* Animated SVG Logo */}
-        <motion.div
-          whileHover="hover"
-          className="relative cursor-pointer group"
-        >
-          <svg
-            width="40"
-            height="40"
-            viewBox="0 0 40 40"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            {/* Base Shape */}
-            <motion.rect
-              x="10"
-              y="10"
-              width="20"
-              height="20"
-              stroke="currentColor"
-              strokeWidth="2"
-              variants={{
-                hover: {
-                  strokeWidth: [2, 1, 2],
-                  rotate: [0, 90, 0],
-                  scale: [1, 1.2, 1],
-                },
-              }}
-            />
-            {/* Splitting Lines */}
-            <motion.line
-              x1="0"
-              y1="20"
-              x2="40"
-              y2="20"
-              stroke="var(--primary)"
-              strokeWidth="0.5"
-              initial={{ opacity: 0 }}
-              variants={{
-                hover: { opacity: 1, x: [-5, 5, -5] },
-              }}
-            />
-            <motion.line
-              x1="20"
-              y1="0"
-              x2="20"
-              y2="40"
-              stroke="var(--accent)"
-              strokeWidth="0.5"
-              initial={{ opacity: 0 }}
-              variants={{
-                hover: { opacity: 1, y: [-5, 5, -5] },
-              }}
-            />
-          </svg>
-          <div className="absolute top-1/2 left-full ml-4 -translate-y-1/2 overflow-hidden">
-            <motion.span
-              className="text-xs tracking-[0.4em] font-display font-bold uppercase whitespace-nowrap"
-              variants={{
-                hover: { x: 0, opacity: 1 },
-                initial: { x: -20, opacity: 0 },
-              }}
-              initial="initial"
-              animate="hover"
-            >
-              System.Core
-            </motion.span>
+        {/* Brand */}
+        <Link href="/" className="flex items-center gap-2">
+          <div className="w-[30px] h-[30px]">
+            <svg viewBox="0 0 30 30" className="w-full h-full">
+              <circle cx="15" cy="15" r="14" fill="#1a1a1a" />
+              <circle cx="15" cy="15" r="11.5" fill="#FF5C28" />
+              <circle cx="15" cy="15" r="8" fill="#f5a623" />
+              <circle cx="15" cy="15" r="5" fill="#ffffff" />
+              <circle cx="15" cy="15" r="2.2" fill="#1a1a1a" />
+            </svg>
           </div>
-        </motion.div>
 
-        {/* Menu Toggle */}
-        <button
-          onClick={() => setIsMenuOpen(true)}
-          className="text-xs font-display tracking-[0.3em] uppercase hover:text-primary transition-colors flex items-center gap-4 group"
-        >
-          <span className="opacity-50 group-hover:opacity-100">[ Menu ]</span>
-          <div className="w-8 h-[1px] bg-foreground/20 group-hover:bg-primary transition-all group-hover:w-12" />
-        </button>
+          <span className="text-2xl font-semibold tracking-[-0.02em]">
+            Revero<span className="font-light">.</span>
+          </span>
+        </Link>
+
+        {/* Center Nav */}
+        <ul className="hidden md:flex items-center gap-6 absolute left-1/2 -translate-x-1/2">
+          {navLinks.map((link) => (
+            <li key={link.label}>
+              <Link
+                href="#"
+                className="flex items-center gap-1 font-medium text-[#1a1a1a] hover:opacity-70 transition-opacity"
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        {/* Right */}
+        <div className="flex items-center gap-4">
+          <Link
+            href="#"
+            className="hidden md:inline font-medium text-[#1a1a1a] hover:opacity-70 transition-opacity"
+          >
+            Login
+          </Link>
+
+          {/* CTA */}
+          <CTAButton
+            label="Book a demo"
+            href="#"
+            icon={CalendarDays}
+            bg="#1a1a1a"
+            color="#ffffff"
+            showArrow={true}
+            withShadow={false}
+          />
+        </div>
       </motion.nav>
-
-      <AnimatePresence>
-        {isMenuOpen && <SystemMenu onClose={() => setIsMenuOpen(false)} />}
-      </AnimatePresence>
-    </>
+    </motion.header>
   );
-};
-
-export default Navbar;
+}
